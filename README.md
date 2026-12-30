@@ -8,7 +8,8 @@ Demo only: shop name (VELOCE), products, prices and checkout are placeholders.
 
 ## Live site
 
-Published with GitHub Pages from this repository.
+Published with GitHub Pages from this repository:
+https://kchamika.github.io/veloce-footwear-demo/
 
 ## Tech
 
