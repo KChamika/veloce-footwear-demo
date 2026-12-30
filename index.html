@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="VELOCE — a premium demo footwear store. The shoes run by themselves: track, street, beach, home. Scroll the ghost run, then shop shoes, sandals and slippers.">
+<link rel="icon" href="data:,">
+<title>VELOCE — Demo Footwear Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{background:#07070a;color:#f4f1ea}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070a;--panel:#101014;--panel2:#15151b;--ink:#f4f1ea;--mut:#a7a29a;--line:rgba(244,241,234,.14);
+  --accent:#ff2e3f;--glow:rgba(255,46,63,.34);
+  --ease:cubic-bezier(.22,.9,.24,1);
+  --pad:clamp(18px,4.5vw,64px);
+}
+html{scroll-behavior:auto}
+body{font-family:Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--accent);color:#fff}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.disp{font-family:Anton,Archivo,sans-serif;font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.005em}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* ---------- announcement + nav ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:60;pointer-events:none}
+.announce{pointer-events:auto;background:var(--accent);transition:background-color .45s;color:#fff;text-align:center;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:9px 14px}
+nav{display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:calc(14px + env(safe-area-inset-top,0px)) var(--pad) 14px;
+  background:linear-gradient(180deg,rgba(7,7,10,.88),rgba(7,7,10,0));pointer-events:none}
+nav>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.22em;font-size:17px;min-height:44px}
+.logo i{width:11px;height:11px;background:var(--accent);transition:background-color .45s;transform:rotate(45deg);display:block}
+.logo small{font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:9px;letter-spacing:.2em;color:var(--mut);border:1px solid var(--line);padding:3px 6px;border-radius:99px}
+.navlinks{display:flex;gap:4px;background:rgba(16,16,20,.88);border:1px solid var(--line);border-radius:99px;padding:5px}
+.navlinks a{padding:10px 18px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--mut);transition:.25s;display:flex;align-items:center;min-height:40px}
+.navlinks a:hover{color:var(--ink);background:rgba(244,241,234,.08)}
+.bagbtn{display:flex;align-items:center;gap:9px;background:var(--ink);color:#0a0a0c;font-weight:700;font-size:13.5px;
+  padding:0 18px;border-radius:99px;height:46px;transition:transform .2s}
+.bagbtn:active{transform:scale(.96)}
+.bagbtn .count{background:var(--accent);color:#fff;min-width:22px;height:22px;border-radius:99px;display:grid;place-items:center;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;padding:0 5px}
+.bagbtn .count.pop{animation:pop .4s var(--ease)}
+@keyframes pop{40%{transform:scale(1.45)}}
+
+/* ---------- GHOST RUN stage ---------- */
+#story{height:800vh;height:800svh;position:relative;background:#07070a}
+.stage{position:absolute;left:0;top:0;width:100%;height:100vh;height:100svh;overflow:hidden;background:#07070a;touch-action:pan-y;contain:layout paint;user-select:none;-webkit-user-select:none}
+.stage.pin-fixed{position:fixed;top:0;left:0;right:0}
+.stage.pin-end{position:absolute;top:auto;bottom:0}
+.terrain{position:absolute;inset:0;opacity:0;pointer-events:none;contain:layout paint}
+.terrain .sky{position:absolute;inset:0}
+.terrain .ground{position:absolute;left:0;right:0;bottom:0;height:34%;overflow:hidden}
+.terrain .strip{position:absolute;top:0;bottom:0;left:0;width:calc(100% + 340px)}
+/* track */
+.t-track{opacity:1}
+.t-track .sky{background:
+  radial-gradient(90% 60% at 50% 30%,rgba(255,46,63,.16),transparent 60%),
+  linear-gradient(180deg,#050508 0%,#0b0b10 55%,#141016 100%)}
+.t-track .ground{background:linear-gradient(180deg,#2b0f18 0%,#1c0a10 34%,#0d0508 100%);
+  border-top:2px solid rgba(255,120,130,.35)}
+.t-track .strip{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 90px,transparent 90px 260px);
+  background-size:260px 5px;background-repeat:repeat-x;background-position:0 16%;
+  opacity:.8}
+.t-track .strip::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 60px,transparent 60px 260px);
+  background-size:260px 4px;background-repeat:repeat-x;background-position:130px 62%}
+/* neon street */
+.t-street .sky{background:
+  radial-gradient(46% 40% at 18% 42%,rgba(255,45,150,.34),transparent 65%),
+  radial-gradient(46% 42% at 84% 38%,rgba(0,210,255,.32),transparent 65%),
+  linear-gradient(180deg,#030712 0%,#071228 58%,#0a1830 100%)}
+.t-street .sky::after{content:"";position:absolute;left:0;right:0;bottom:33%;height:26%;
+  background:
+   repeating-linear-gradient(90deg,#050b18 0 70px,transparent 70px 92px,#040a16 92px 190px,transparent 190px 215px),
+   repeating-linear-gradient(0deg,rgba(140,220,255,.5) 0 3px,transparent 3px 17px);
+  background-size:auto 100%,190px 100%;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%);
+  opacity:.5}
+.t-street .ground{background:linear-gradient(180deg,#0b1a33 0%,#060d1d 55%,#03060f 100%);
+  border-top:2px solid rgba(120,220,255,.4)}
+.t-street .strip{background:
+  repeating-linear-gradient(90deg,rgba(0,220,255,.85) 0 110px,transparent 110px 300px),
+  repeating-linear-gradient(90deg,rgba(255,45,150,.7) 0 70px,transparent 70px 300px);
+  background-size:300px 6px,300px 5px;background-repeat:repeat-x;
+  background-position:0 20%,150px 58%;opacity:.9}
+/* beach sunset */
+.t-beach .sky{background:
+  radial-gradient(26% 24% at 90% 30%,rgba(255,214,140,.9),rgba(255,140,60,.4) 42%,transparent 70%),
+  linear-gradient(180deg,#180e2e 0%,#3d1842 34%,#7e3049 55%,#b0513a 66%,#c97a44 70%)}
+.t-beach .ground{background:linear-gradient(180deg,#7a4a2e 0%,#5c3520 34%,#38200f 100%);
+  border-top:3px solid rgba(255,236,200,.75)}
+.t-beach .strip{background:
+  repeating-linear-gradient(90deg,rgba(255,240,210,.85) 0 130px,transparent 130px 320px),
+  repeating-linear-gradient(90deg,rgba(255,200,140,.4) 0 80px,transparent 80px 320px);
+  background-size:320px 7px,320px 5px;background-repeat:repeat-x;
+  background-position:0 10%,160px 48%;opacity:.85}
+/* cozy home */
+.t-home .sky{background:
+  radial-gradient(48% 52% at 82% 32%,rgba(255,196,118,.72),transparent 64%),
+  radial-gradient(60% 50% at 20% 20%,rgba(255,150,120,.14),transparent 65%),
+  linear-gradient(180deg,#241209 0%,#3d2113 58%,#54301a 100%)}
+.t-home .ground{background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.4) 0 3px,transparent 3px 150px),
+  linear-gradient(180deg,#6b4023 0%,#4c2b15 45%,#2a1709 100%);
+  border-top:2px solid rgba(255,205,150,.35)}
+.t-home .strip{background:
+  repeating-linear-gradient(90deg,rgba(255,220,170,.35) 0 90px,transparent 90px 300px);
+  background-size:300px 5px;background-repeat:repeat-x;background-position:0 26%;opacity:.7}
+.spot{position:absolute;left:0;top:0;z-index:3;width:900px;height:580px;transform-origin:0 0;border-radius:50%;pointer-events:none;opacity:.6;
+  background:radial-gradient(ellipse,var(--glow),transparent 66%)}
+.vignette{position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(115% 90% at 50% 42%,transparent 55%,rgba(3,3,6,.55) 100%)}
+.bigword{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:2;
+  font-size:clamp(110px,21vw,320px);white-space:nowrap;color:transparent;
+  -webkit-text-stroke:1.5px rgba(244,241,234,.22);pointer-events:none;user-select:none}
+.bigword b{font-weight:400;color:transparent;-webkit-text-stroke:1.5px var(--accent);opacity:.6}
+/* the ghost pair — pre-cut transparent WebP, so no blend mode / mask / filter is
+   needed at runtime; JS animates transform + opacity only */
+.ghostShoe{position:absolute;left:0;top:0;z-index:5;pointer-events:none;
+  width:min(600px,44%);transform-origin:0 0;transform:translate(16vw,36svh)}
+.ghostShoe.far{z-index:4;transform:translate(4vw,32svh) scale(.8);opacity:.85}
+.ghostShoe:not([data-type="runner"]){visibility:hidden}
+.shoeShadow{position:absolute;left:0;top:0;z-index:3;width:480px;height:62px;transform-origin:0 0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse,rgba(0,0,0,.72),rgba(0,0,0,.34) 46%,transparent 70%)}
+.orbitShoe{position:absolute;left:0;top:0;z-index:6;width:384px;transform-origin:0 0;pointer-events:none;opacity:0}
+#fx{position:absolute;inset:0;z-index:7;pointer-events:none}
+.portal{position:absolute;left:0;top:0;z-index:8;width:min(62vmin,560px);aspect-ratio:.62;
+  transform:translate(50vw,44svh) translate(-50%,-50%) scale(.4);border-radius:50%;opacity:0;pointer-events:none;
+  border:3px solid var(--accent);
+  background:radial-gradient(ellipse at 50% 50%,var(--glow) 0%,transparent 68%);
+  box-shadow:0 0 36px var(--glow),inset 0 0 44px var(--glow)}
+.portal::before{content:"";position:absolute;inset:5%;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent,var(--glow),transparent 32%,rgba(255,255,255,.35),transparent 58%,var(--glow),transparent);
+  animation:portalSpin 2.6s linear infinite;animation-play-state:paused}
+.portal::after{content:"";position:absolute;inset:16%;border-radius:50%;border:1.5px dashed rgba(255,255,255,.5);
+  animation:portalSpinR 4s linear infinite;animation-play-state:paused}
+.portal.on::before,.portal.on::after{animation-play-state:running}
+@keyframes portalSpin{to{transform:rotate(360deg)}}
+@keyframes portalSpinR{to{transform:rotate(-360deg)}}
+.shock{position:absolute;left:0;top:0;z-index:3;width:540px;height:130px;transform-origin:0 0;border:2.5px solid var(--accent);border-radius:50%;
+  opacity:0;pointer-events:none;box-shadow:0 0 18px var(--glow)}
+
+/* HUD counter + terrain chip */
+.hudCounter{position:absolute;z-index:9;right:var(--pad);top:calc(118px + env(safe-area-inset-top,0px));
+  text-align:right;pointer-events:none;background:rgba(8,8,12,.78);border:1px solid var(--line);
+  border-radius:18px;padding:12px 16px}
+.hudCounter .spd{font-family:Anton,sans-serif;font-size:40px;line-height:1}
+.hudCounter .spd small{font-size:14px;color:var(--accent)}
+.hudCounter .dist{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--mut);text-transform:uppercase;margin-top:5px}
+.terrainChip{position:absolute;z-index:9;left:var(--pad);top:calc(118px + env(safe-area-inset-top,0px));
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+  background:rgba(8,8,12,.78);border:1px solid var(--line);border-radius:99px;padding:10px 16px;pointer-events:none}
+.terrainChip b{color:var(--accent);font-weight:500}
+
+/* scene captions */
+.scene{position:absolute;z-index:10;opacity:0;pointer-events:none;max-width:min(660px,88vw)}
+.scene a{display:none}
+.scene.live a{display:inline-flex}
+.scene.live{pointer-events:auto}
+.kicker{background:rgba(6,7,10,.8);padding:7px 13px 7px 10px;border-radius:99px;width:fit-content;
+  text-shadow:0 2px 14px rgba(0,0,0,.9);font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:34px;height:1px;background:var(--accent)}
+.scene h1,.scene h2{font-size:clamp(46px,6.3vw,94px);margin:14px 0 16px;text-shadow:0 4px 40px rgba(0,0,0,.6)}
+.scene h1 em,.scene h2 em{font-style:normal;color:transparent;-webkit-text-stroke:2px var(--ink)}
+.scene p{text-shadow:0 2px 16px rgba(0,0,0,.9);color:#efe9dd;font-size:clamp(15px,1.35vw,17.5px);line-height:1.55;max-width:44ch}
+.s0{left:var(--pad);bottom:11svh;opacity:1}
+.s1{left:var(--pad);top:34%}
+.s2{right:var(--pad);top:30%}
+.s3{left:var(--pad);top:30%}
+.s4{right:var(--pad);top:30%}
+.s5{left:50%;bottom:11svh;text-align:center}
+.s5 .kicker{margin:0 auto;justify-content:center}.s5 .kicker::before{display:none}
+.s5 p{margin:0 auto}
+.ctaRow{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.s5 .ctaRow{justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 28px;border-radius:99px;font-weight:700;font-size:15px;transition:transform .2s,background .3s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.ghost{border:1px solid rgba(244,241,234,.35);background:rgba(10,10,12,.66)}
+.btn.ghost:hover{border-color:var(--ink)}
+
+/* colourway switcher + progress */
+.switcher{position:absolute;z-index:11;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));touch-action:pan-y;transform:translateX(-50%);
+  display:flex;align-items:center;gap:6px;background:rgba(13,13,17,.92);border:1px solid var(--line);border-radius:99px;padding:7px}
+.switcher button{display:flex;align-items:center;gap:9px;padding:0 16px;height:46px;border-radius:99px;font-size:13px;font-weight:700;color:var(--mut);transition:.25s;white-space:nowrap}
+.switcher button i{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.35)}
+.switcher button.on{background:var(--ink);color:#0a0a0c}
+.progress{position:absolute;z-index:11;right:calc(var(--pad) - 6px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+.progress i{width:5px;height:26px;border-radius:99px;background:rgba(244,241,234,.18);display:block;overflow:hidden;position:relative}
+.progress i b{position:absolute;inset:0;background:var(--accent);transform:scaleY(0);transform-origin:top;display:block}
+.scrollCue{position:absolute;z-index:11;left:var(--pad);bottom:36px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#e8e3d8;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.scrollCue span{display:inline-block;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{50%{transform:translateY(5px)}}
+.dragHint{position:absolute;z-index:11;right:var(--pad);bottom:36px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  letter-spacing:.22em;text-transform:uppercase;color:#e8e3d8;text-shadow:0 2px 12px rgba(0,0,0,.9);display:flex;align-items:center;gap:10px}
+.dragHint::before,.dragHint::after{content:"";width:22px;height:1px;background:#e8e3d8;opacity:.6}
+
+/* ---------- marquee ---------- */
+.marquee{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;background:#0b0b0e}
+.marquee .track{display:flex;width:max-content;animation:mq 26s linear infinite;animation-play-state:paused}
+.marquee.run .track{animation-play-state:running}
+.marquee span{font-family:Anton,sans-serif;text-transform:uppercase;font-size:26px;letter-spacing:.04em;padding:0 26px;white-space:nowrap;color:rgba(244,241,234,.85)}
+.marquee span em{font-style:normal;color:var(--accent)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- sections ---------- */
+section.block{padding:clamp(70px,9vw,130px) var(--pad);max-width:1560px;margin:0 auto;scroll-margin-top:104px}
+.secHead{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-bottom:42px}
+.secHead h2{font-size:clamp(44px,6.4vw,88px)}
+.secHead h2 em{font-style:normal;color:transparent;-webkit-text-stroke:2px var(--ink)}
+.secHead p{color:var(--mut);max-width:40ch;line-height:1.6;font-size:15.5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{padding:0 22px;height:48px;border-radius:99px;border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--mut);transition:.25s}
+.filters button:hover{color:var(--ink);border-color:rgba(244,241,234,.4)}
+.filters button.on{background:var(--ink);color:#0a0a0c;border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tile{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:#0d0d10;aspect-ratio:4/4.6;text-align:left;padding:0;display:block;width:100%}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.tile:hover img{transform:scale(1.07)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(5,6,9,.88))}
+.tile .tlab{position:absolute;z-index:2;left:24px;right:24px;bottom:22px}
+.tile .tlab .disp{font-size:clamp(34px,3.6vw,52px)}
+.tile .tlab p{color:#d8d3c9;font-size:14.5px;margin-top:6px;line-height:1.45}
+.tile .go{margin-top:14px;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#0a0a0c;font-weight:800;font-size:13.5px;padding:11px 18px;border-radius:99px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .45s var(--ease),border-color .3s}
+.card:hover{transform:translateY(-6px);border-color:rgba(244,241,234,.32)}
+.card.hide{display:none}
+.card .ph{position:relative;aspect-ratio:4/3;background:#0d0d10;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+.card:hover .ph img{transform:scale(1.06) rotate(-2deg)}
+.card .tag{position:absolute;top:14px;left:14px;background:rgba(8,8,10,.84);border:1px solid var(--line);
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:6px 10px;border-radius:99px}
+.card .body{padding:20px 20px 22px;display:flex;flex-direction:column;gap:14px;flex:1}
+.card .row1{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.card h3{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.card .cat{color:var(--mut);font-size:13px;margin-top:3px}
+.card .price{font-family:"IBM Plex Mono",monospace;font-size:14.5px;white-space:nowrap;text-align:right}
+.card .price small{display:block;color:var(--mut);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:2px}
+.dots{display:flex;gap:8px}
+.dots button{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid transparent;padding:2px;transition:.2s}
+.dots button i{display:block;width:100%;height:100%;border-radius:50%}
+.dots button.on{border-color:var(--ink)}
+.sizes{display:flex;gap:7px;flex-wrap:wrap}
+.sizes button{min-width:48px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;font-weight:700;font-size:13.5px;color:var(--mut);transition:.2s}
+.sizes button:hover{color:var(--ink);border-color:rgba(244,241,234,.45)}
+.sizes button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sizes.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.sizeLab{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.sizeLab b{color:var(--accent)}
+.addBtn{margin-top:auto;height:52px;border-radius:14px;background:var(--ink);color:#0a0a0c;font-weight:800;font-size:15px;transition:.25s;display:flex;align-items:center;justify-content:center;gap:10px}
+.addBtn:hover{background:var(--accent);color:#fff}
+.addBtn:active{transform:scale(.98)}
+.techGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tech{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:30px 28px 34px;position:relative;overflow:hidden}
+.tech .num{font-family:Anton,sans-serif;font-size:64px;color:transparent;-webkit-text-stroke:1.5px rgba(244,241,234,.35);line-height:1}
+.tech h3{font-size:22px;font-weight:800;margin:20px 0 10px}
+.tech p{color:var(--mut);line-height:1.65;font-size:15px}
+.tech::after{content:"";position:absolute;inset:auto -30% -55% auto;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,var(--glow),transparent 65%)}
+.techBanner{margin-top:20px;border-radius:24px;overflow:hidden;position:relative;border:1px solid var(--line);background:#0d0d10}
+.techBanner img{width:100%;height:clamp(240px,38vw,460px);object-fit:cover;object-position:center 58%}
+.techBanner figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 30px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;
+  background:linear-gradient(0deg,rgba(6,6,8,.88),transparent)}
+.techBanner .disp{font-size:clamp(30px,4.4vw,56px)}
+.techBanner p{color:#d8d3c9;max-width:38ch;line-height:1.55;font-size:15px}
+.split{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:30px 28px}
+.panel h3{font-size:24px;font-weight:800;margin-bottom:6px}
+.panel .sub{color:var(--mut);font-size:14.5px;line-height:1.6;margin-bottom:22px}
+.sizeTable{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;text-align:center}
+.sizeTable div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 4px}
+.sizeTable b{display:block;font-size:17px}
+.sizeTable span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--mut);display:block;margin-top:4px;line-height:1.7}
+.visitRow{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-top:1px solid var(--line);font-size:15px}
+.visitRow span{color:var(--mut)}
+.visitRow b{text-align:right}
+.newsRow{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.newsRow input{flex:1;min-width:200px;height:52px;border-radius:14px;border:1px solid var(--line);background:#0b0b0e;color:var(--ink);
+  padding:0 18px;font:inherit;font-size:15px}
+.newsRow input::placeholder{color:#6d6960}
+.newsMsg{font-size:13.5px;color:var(--mut);margin-top:12px;min-height:20px}
+footer{border-top:1px solid var(--line);padding:56px var(--pad) calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#0a0a0d}
+.footGrid{display:flex;justify-content:space-between;gap:36px;flex-wrap:wrap;max-width:1560px;margin:0 auto}
+.footGrid .disp{font-size:clamp(44px,7vw,84px);color:transparent;-webkit-text-stroke:1.5px rgba(244,241,234,.4)}
+.footNote{max-width:52ch;color:var(--mut);line-height:1.7;font-size:14.5px}
+.footNote b{color:var(--ink)}
+.footLinks{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px;max-width:1560px;margin-inline:auto}
+.footLinks a{color:var(--mut);font-size:14px;font-weight:600;padding:8px 0;min-height:36px;display:inline-flex;align-items:center}
+.footLinks a:hover{color:var(--ink)}
+
+/* bag drawer */
+.overlay{position:fixed;inset:0;background:rgba(4,4,6,.74);z-index:70;opacity:0;pointer-events:none;transition:opacity .35s}
+.overlay.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,94vw);z-index:71;background:#101014;border-left:1px solid var(--line);
+  transform:translateX(105%);transition:transform .5s var(--ease);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawerHead{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;border-bottom:1px solid var(--line)}
+.drawerHead h3{font-size:20px;font-weight:800}
+.drawerHead h3 span{color:var(--mut);font-weight:600;font-size:14px}
+.closeBtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+.bagItems{flex:1;overflow-y:auto;padding:18px 24px;display:flex;flex-direction:column;gap:16px}
+.bagEmpty{color:var(--mut);text-align:center;padding:56px 10px;line-height:1.7;font-size:15px}
+.bagItem{display:flex;gap:14px;background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:12px}
+.bagItem img{width:96px;height:78px;object-fit:cover;border-radius:12px;background:#0d0d10;flex:none}
+.bagItem .info{flex:1;min-width:0}
+.bagItem b{font-size:15px;display:block}
+.bagItem .meta{color:var(--mut);font-size:12.5px;margin:3px 0 10px}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{width:36px;height:36px;min-height:36px;border-radius:50%;border:1px solid var(--line);font-size:16px;display:grid;place-items:center}
+.qty .rm{margin-left:auto;border:0;color:var(--mut);font-size:12.5px;font-weight:700;width:auto;height:36px}
+.qty .rm:hover{color:#ff5b6a}
+.drawerFoot{padding:20px 24px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--line)}
+.totalRow{display:flex;justify-content:space-between;font-size:16px;margin-bottom:6px}
+.totalRow b{font-family:"IBM Plex Mono",monospace}
+.demoNote{color:var(--mut);font-size:12.5px;line-height:1.55;margin-bottom:16px}
+.checkoutBtn{width:100%;height:56px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:16px;transition:.25s}
+.checkoutBtn:disabled{opacity:.35;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);z-index:80;
+  background:var(--ink);color:#0a0a0c;font-weight:700;font-size:14.5px;padding:15px 24px;border-radius:99px;transition:transform .5s var(--ease);
+  box-shadow:0 18px 44px rgba(0,0,0,.5);max-width:92vw;text-align:center;opacity:0;visibility:hidden}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- phones ---------- */
+@media (max-width:820px){
+  #story{height:600vh;height:600svh}
+  .navlinks{display:none}
+  .announce{font-size:9.5px;letter-spacing:.1em}
+  .bigword{top:24%;font-size:26vw}
+  .hudCounter{top:calc(104px + env(safe-area-inset-top,0px));right:12px;padding:9px 12px;border-radius:14px}
+  .hudCounter .spd{font-size:27px}
+  .terrainChip{top:calc(104px + env(safe-area-inset-top,0px));left:12px;padding:8px 12px;font-size:9.5px;letter-spacing:.16em}
+  .terrain .ground{height:58%}
+  .scene{left:14px;right:14px;max-width:none;background:rgba(9,9,12,.86);border:1px solid var(--line);
+    border-radius:22px;padding:17px 18px 19px;touch-action:pan-y}
+  .scene h1,.scene h2{font-size:clamp(31px,9.2vw,42px);margin:9px 0 8px}
+  .scene p{font-size:14.5px;line-height:1.45}
+  .s0,.s1,.s2,.s3,.s4,.s5{top:auto;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:left}
+  .s5 .kicker{margin:0;justify-content:flex-start}.s5 .kicker::before{display:block}
+  .s5 p{margin:0}.s5 .ctaRow{justify-content:flex-start}
+  .ctaRow{margin-top:15px;gap:9px}
+  .ctaRow .btn{height:50px;padding:0 21px;font-size:14.5px}
+  .switcher{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:calc(100vw - 16px);gap:2px;padding:5px}
+  .switcher button{padding:0 10px;font-size:12px;height:44px;gap:6px}
+  .switcher button i{width:13px;height:13px}
+  .dragHint,.scrollCue{display:none}
+  .ghostShoe{width:92%}
+  .orbitShoe{width:240px}
+  .portal{width:min(84vmin,560px)}
+  .progress{right:9px}
+  .tiles{grid-template-columns:1fr}.tile{aspect-ratio:4/2.9}
+  .grid{grid-template-columns:1fr}
+  .techGrid,.split{grid-template-columns:1fr}
+  .sizeTable{grid-template-columns:repeat(3,1fr)}
+  .marquee span{font-size:20px}
+  .secHead{margin-bottom:30px}
+}
+@media (min-width:821px) and (max-width:1100px){
+  .grid{grid-template-columns:repeat(2,1fr)}.techGrid{grid-template-columns:1fr 1fr}
+  .scene{max-width:min(520px,60vw)}
+  .bigword{font-size:19vw}
+  .hudCounter{top:calc(108px + env(safe-area-inset-top,0px))}
+  .terrainChip{top:calc(108px + env(safe-area-inset-top,0px))}
+}
+/* adaptive quality: JS adds .lite / .lite2 when frames run long */
+body.lite .portal::before,body.lite .portal::after{animation:none}
+body.lite .scene h1,body.lite .scene h2,body.lite .scene p,body.lite .kicker{text-shadow:none}
+body.lite2 #fx{display:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+<div class="announce">Demo store — VELOCE is a placeholder name · prices &amp; products to replace</div>
+<nav aria-label="Main">
+  <a class="logo" href="#story" aria-label="VELOCE home"><i></i>VELOCE<small>DEMO</small></a>
+  <div class="navlinks">
+    <a href="#story">Ghost run</a><a href="#categories">Categories</a><a href="#collection">Collection</a><a href="#tech">Technology</a><a href="#visit">Visit</a>
+  </div>
+  <button class="bagbtn" id="bagBtn" aria-label="Open shopping bag">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>
+    Bag <span class="count" id="bagCount">0</span>
+  </button>
+</nav>
+</div>
+
+<!-- ============ GHOST RUN ============ -->
+<header id="story">
+  <div class="stage" id="stage">
+    <div class="terrain t-track" data-terrain="track"><div class="sky"></div><div class="ground"><div class="strip"></div></div></div>
+    <div class="terrain t-street" data-terrain="street"><div class="sky"></div><div class="ground"><div class="strip"></div></div></div>
+    <div class="terrain t-beach" data-terrain="beach"><div class="sky"></div><div class="ground"><div class="strip"></div></div></div>
+    <div class="terrain t-home" data-terrain="home"><div class="sky"></div><div class="ground"><div class="strip"></div></div></div>
+    <div class="bigword disp" id="bigword" aria-hidden="true">VEL<b>O</b>CE</div>
+    <div class="vignette"></div>
+    <div class="spot" id="spot" aria-hidden="true"></div>
+    <div class="shoeShadow" id="shadowFar"></div>
+    <div class="shoeShadow" id="shadowNear"></div>
+    <div class="shock" id="shock"></div>
+    <!-- ghost pair layers: each footwear type = far + near shoe, animated in counter-phase -->
+    <img class="ghostShoe far" data-type="runner" data-side="far" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG0__" srcset="__IMG0__ 760w, __IMG1__ 1200w" sizes="(max-width:820px) 92vw, 600px">
+    <img class="ghostShoe" data-type="runner" data-side="near" alt="A pair of crimson running shoes sprinting by themselves on a dark track, no person wearing them" loading="eager" decoding="async" draggable="false" fetchpriority="high" src="__IMG0__" srcset="__IMG0__ 760w, __IMG1__ 1200w" sizes="(max-width:820px) 92vw, 600px">
+    <img class="ghostShoe far" data-type="sneaker" data-side="far" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG2__" srcset="__IMG2__ 760w, __IMG3__ 1200w" sizes="(max-width:820px) 92vw, 600px">
+    <img class="ghostShoe" data-type="sneaker" data-side="near" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG2__" srcset="__IMG2__ 760w, __IMG3__ 1200w" sizes="(max-width:820px) 92vw, 600px">
+    <img class="ghostShoe far" data-type="sandal" data-side="far" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG4__" srcset="__IMG4__ 760w, __IMG5__ 1200w" sizes="(max-width:820px) 92vw, 600px">
+    <img class="ghostShoe" data-type="sandal" data-side="near" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG4__" srcset="__IMG4__ 760w, __IMG5__ 1200w" sizes="(max-width:820px) 92vw, 600px">
+    <img class="ghostShoe far" data-type="slipper" data-side="far" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG6__" srcset="__IMG6__ 760w, __IMG7__ 1200w" sizes="(max-width:820px) 92vw, 600px">
+    <img class="ghostShoe" data-type="slipper" data-side="near" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG6__" srcset="__IMG6__ 760w, __IMG7__ 1200w" sizes="(max-width:820px) 92vw, 600px">
+    <img class="orbitShoe" data-orbit="0" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG8__" srcset="__IMG8__ 760w, __IMG9__ 1200w" sizes="(max-width:820px) 62vw, 384px">
+    <img class="orbitShoe" data-orbit="1" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG2__" srcset="__IMG2__ 760w, __IMG3__ 1200w" sizes="(max-width:820px) 62vw, 384px">
+    <img class="orbitShoe" data-orbit="2" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG10__" srcset="__IMG10__ 760w, __IMG11__ 1200w" sizes="(max-width:820px) 62vw, 384px">
+    <img class="orbitShoe" data-orbit="3" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG4__" srcset="__IMG4__ 760w, __IMG5__ 1200w" sizes="(max-width:820px) 62vw, 384px">
+    <img class="orbitShoe" data-orbit="4" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG6__" srcset="__IMG6__ 760w, __IMG7__ 1200w" sizes="(max-width:820px) 62vw, 384px">
+    <img class="orbitShoe" data-orbit="5" alt="" loading="eager" fetchpriority="low" decoding="async" draggable="false" src="__IMG12__" srcset="__IMG12__ 760w, __IMG13__ 1200w" sizes="(max-width:820px) 62vw, 384px">
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="portal" id="portal" aria-hidden="true"></div>
+
+    <div class="terrainChip" id="terrainChip">◉ <b id="terrainName">The Track</b></div>
+    <div class="hudCounter" aria-hidden="true">
+      <div class="spd"><span id="hudSpeed">0</span><small> km/h</small></div>
+      <div class="dist" id="hudDist">0 m · ghost run</div>
+    </div>
+
+    <div class="scene s0" data-scene="0">
+      <div class="kicker">VELOCE · The ghost run</div>
+      <h1 class="disp">The shoes<br><em>run<br>themselves.</em></h1>
+      <p>No runner. Just a pair of shoes, sprinting on their own — through portals, across the city, the beach and home. Scroll to chase them.</p>
+      <div class="ctaRow"><a class="btn primary" href="#collection">Shop everything</a><a class="btn ghost" href="#categories">Browse categories</a></div>
+    </div>
+    <div class="scene s1" data-scene="1">
+      <div class="kicker">01 · Full speed, then slow motion</div>
+      <h2 class="disp">Feel the<br><em>strike.</em></h2>
+      <p>Faster… faster… then time slows at the exact moment the sole lands. Cushioning you can see working.</p>
+    </div>
+    <div class="scene s2" data-scene="2">
+      <div class="kicker">02 · Portal — the street</div>
+      <h2 class="disp">Track to<br><em>city lights.</em></h2>
+      <p>Through the portal and the runners become street sneakers, reflections racing underneath.</p>
+    </div>
+    <div class="scene s3" data-scene="3">
+      <div class="kicker">03 · Portal — the beach</div>
+      <h2 class="disp">Sandals at<br><em>sunset.</em></h2>
+      <p>Another portal, softer ground. Leather sandals jogging the shoreline, sand kicking up behind.</p>
+    </div>
+    <div class="scene s4" data-scene="4">
+      <div class="kicker">04 · Portal — home</div>
+      <h2 class="disp">Soft landing,<br><em>every night.</em></h2>
+      <p>Last portal: warm wood, lamp light, and cloud-soft slippers padding the final steps of the day.</p>
+    </div>
+    <div class="scene s5" data-scene="5">
+      <div class="kicker">05 · Everything, one store</div>
+      <h2 class="disp">Your <em>turn.</em></h2>
+      <p>Runners, sneakers, court shoes, sandals, slippers — the whole run ends in the shop below.</p>
+      <div class="ctaRow"><a class="btn primary" href="#collection">Shop the collection ↓</a></div>
+    </div>
+
+    <div class="scrollCue" id="scrollCue">Scroll to chase <span>↓</span></div>
+    <div class="dragHint" id="dragHint">Drag sideways · tilt &amp; colour</div>
+    <div class="progress" id="progress" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div class="switcher" id="switcher" role="group" aria-label="Choose runner colourway"></div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="mqTrack"></div></div>
+
+<!-- ============ CATEGORIES ============ -->
+<section class="block" id="categories" style="padding-bottom:0">
+  <div class="secHead reveal">
+    <div><div class="kicker">Everything footwear</div>
+    <h2 class="disp" style="margin-top:12px">Shop by <em>step</em></h2></div>
+    <p>Running shoes for race day, sandals for the heat, slippers for home — one store for every step of the day.</p>
+  </div>
+  <div class="tiles">
+    <button class="tile reveal" data-goto-filter="Shoes"><img loading="lazy" decoding="async" data-tile="shoe-crimson" alt="Crimson running shoe in a dark studio"><span class="tlab"><span class="disp">Shoes</span><p>Running, lifestyle, court &amp; boots</p><span class="go">Shop shoes →</span></span></button>
+    <button class="tile reveal" data-goto-filter="Sandals"><img loading="lazy" decoding="async" data-tile="prod-sandal" alt="Brown leather cross-strap sandals on stone"><span class="tlab"><span class="disp">Sandals</span><p>Leather, sport &amp; heeled styles</p><span class="go">Shop sandals →</span></span></button>
+    <button class="tile reveal" data-goto-filter="Slippers"><img loading="lazy" decoding="async" data-tile="prod-slipper" alt="Soft cream and pink house slippers on concrete steps"><span class="tlab"><span class="disp">Slippers</span><p>Cloud-soft slides &amp; house slippers</p><span class="go">Shop slippers →</span></span></button>
+  </div>
+</section>
+
+<!-- ============ COLLECTION ============ -->
+<section class="block" id="collection">
+  <div class="secHead reveal">
+    <div>
+      <div class="kicker">The shop · Demo</div>
+      <h2 class="disp" style="margin-top:12px">The <em>collection</em></h2>
+    </div>
+    <p>Thirteen placeholder styles — shoes, sandals and slippers — with demo prices in LKR. Swap in your real stock, photos and prices when the shop is ready.</p>
+  </div>
+  <div class="filters reveal" id="filters" role="group" aria-label="Filter by category">
+    <button class="on" data-f="All">All footwear</button>
+    <button data-f="Shoes">Shoes</button>
+    <button data-f="Sandals">Sandals</button>
+    <button data-f="Slippers">Slippers &amp; slides</button>
+  </div>
+  <div class="grid" id="grid" style="margin-top:26px"></div>
+</section>
+
+<!-- ============ TECHNOLOGY ============ -->
+<section class="block" id="tech" style="padding-top:0">
+  <div class="secHead reveal">
+    <div>
+      <div class="kicker">Technology</div>
+      <h2 class="disp" style="margin-top:12px">Why it <em>flies</em></h2>
+    </div>
+    <p>Demo technology copy — replace with the real materials and story of your shoes.</p>
+  </div>
+  <div class="techGrid">
+    <article class="tech reveal"><div class="num">01</div><h3>Engineered knit</h3><p>A one-piece upper woven tighter where you need support and open where you need air. No seams rubbing, no break-in week.</p></article>
+    <article class="tech reveal"><div class="num">02</div><h3>Responsive foam</h3><p>The midsole foam stores the energy of each landing and hands it back at toe-off, keeping legs fresher for longer.</p></article>
+    <article class="tech reveal"><div class="num">03</div><h3>All-road grip</h3><p>A traction pattern mapped from real stride pressure, so corners, wet pavements and dusty roads all feel planted.</p></article>
+  </div>
+  <figure class="techBanner reveal">
+    <img id="techImg" loading="lazy" decoding="async" alt="Ice colourway sneaker with translucent sculpted sole, studio photograph">
+    <figcaption>
+      <div class="disp">Glacier Glide</div>
+      <p>Ice-white knit over a translucent sole — the lifestyle colourway that goes with everything you own.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ============ SIZE GUIDE + VISIT ============ -->
+<section class="block" id="visit" style="padding-top:0">
+  <div class="split">
+    <div class="panel reveal">
+      <h3>Size guide</h3>
+      <p class="sub">Between sizes? Size up for running. Foot length is measured heel to longest toe.</p>
+      <div class="sizeTable" id="sizeTable"></div>
+    </div>
+    <div class="panel reveal">
+      <h3>Visit the store</h3>
+      <p class="sub">Placeholder details — replace with your real shop address, hours and contact.</p>
+      <div class="visitRow"><span>Address</span><b>Your street, your city</b></div>
+      <div class="visitRow"><span>Hours</span><b>Mon–Sat · 9.00–20.00</b></div>
+      <div class="visitRow"><span>Phone / WhatsApp</span><b>07X XXX XXXX</b></div>
+      <form class="newsRow" id="newsForm">
+        <input type="email" required placeholder="Email for new drops" aria-label="Email for new drops">
+        <button class="btn primary" type="submit" style="height:52px">Notify me</button>
+      </form>
+      <div class="newsMsg" id="newsMsg" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footGrid">
+    <div class="disp">VELOCE</div>
+    <p class="footNote"><b>This is a demo store.</b> “VELOCE” is a placeholder name until you choose your real shop name. Product names, prices, address and contact details are examples to replace — no orders are taken here.</p>
+  </div>
+  <div class="footLinks">
+    <a href="#story">Ghost run</a><a href="#collection">Collection</a><a href="#tech">Technology</a><a href="#visit">Visit</a>
+  </div>
+</footer>
+
+<!-- ============ BAG ============ -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping bag" aria-hidden="true">
+  <div class="drawerHead"><h3>Your bag <span id="drawerCount"></span></h3>
+    <button class="closeBtn" id="closeDrawer" aria-label="Close bag">✕</button></div>
+  <div class="bagItems" id="bagItems"></div>
+  <div class="drawerFoot">
+    <div class="totalRow"><span>Total</span><b id="bagTotal">LKR 0</b></div>
+    <p class="demoNote">Demo bag — this preview does not take payment or place orders. Real checkout connects here later.</p>
+    <button class="checkoutBtn" id="checkoutBtn" disabled>Demo checkout — no payment taken</button>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/imgdata-1.js"></script>
+<script src="assets/imgdata-2.js"></script>
+<script src="assets/imgdata-3.js"></script>
+<script src="assets/imgdata-4.js"></script>
+<script>
+(function(){
+ var map=window.__IMG||{};
+ function tr(v){if(typeof v!=="string")return v;return v.replace(/__IMG(\d+)__/g,function(m,k){return map[k]||m;});}
+ ["src","srcset"].forEach(function(prop){
+  var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,prop);
+  if(!d||!d.set)return;
+  Object.defineProperty(HTMLImageElement.prototype,prop,{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,tr(v));}});
+ });
+ function fixImg(im){["src","srcset"].forEach(function(p){var v=im.getAttribute&&im.getAttribute(p);if(v&&v.indexOf("__IMG")>-1)im.setAttribute(p,tr(v));});}
+ function fixAll(){document.querySelectorAll("img").forEach(fixImg);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fixAll);else fixAll();
+ new MutationObserver(function(ms){ms.forEach(function(m){
+   if(m.type==="attributes"&&m.target.tagName==="IMG")fixImg(m.target);
+   m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==="IMG")fixImg(n);else if(n.querySelectorAll)n.querySelectorAll("img").forEach(fixImg);});
+ });}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src","srcset"]});
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var clamp=function(v,a,b){return v<a?a:v>b?b:v;};
+var smooth=function(t){t=clamp(t,0,1);return t*t*(3-2*t);};
+var seg=function(p,a,b){return smooth((p-a)/(b-a));};
+var win=function(p,a,b,c,d){return seg(p,a,b)*(1-seg(p,c,d));};
+var lerp=function(a,b,t){return a+(b-a)*t;};
+function profile(p,keys){
+  if(p<=keys[0][0])return keys[0][1];
+  for(var i=1;i<keys.length;i++){
+    if(p<=keys[i][0]){var a=keys[i-1],b=keys[i];return lerp(a[1],b[1],smooth((p-a[0])/(b[0]-a[0])));}
+  }
+  return keys[keys.length-1][1];
+}
+/* cached viewport state — measured on resize only, never inside the frame loop */
+var W=innerWidth,H=innerHeight,isSmall=W<=820,baseW=600,baseOW=384;
+/* Static asset maps: every image path is a full literal, never built by
+   concatenation, so a single-file export inlines all of them and nothing
+   404s when published (e.g. GitHub Pages). Keys are looked up, not spliced
+   into filenames. */
+var GHOST_SRC={
+ "runner-crimson":{sm:"__IMG0__",lg:"__IMG1__"},
+ "runner-volt":{sm:"__IMG8__",lg:"__IMG9__"},
+ "runner-ice":{sm:"__IMG12__",lg:"__IMG13__"},
+ "runner-sand":{sm:"__IMG14__",lg:"__IMG15__"},
+ "sneaker":{sm:"__IMG2__",lg:"__IMG3__"},
+ "sandal":{sm:"__IMG4__",lg:"__IMG5__"},
+ "slipper":{sm:"__IMG6__",lg:"__IMG7__"},
+ "court":{sm:"__IMG10__",lg:"__IMG11__"}
+};
+var PROD_SRC={
+ "shoe-crimson":{sm:"__IMG16__",lg:"__IMG17__"},
+ "shoe-volt":{sm:"__IMG18__",lg:"__IMG19__"},
+ "shoe-ice":{sm:"__IMG20__",lg:"__IMG21__"},
+ "shoe-sand":{sm:"__IMG22__",lg:"__IMG23__"},
+ "prod-court":{sm:"__IMG24__",lg:"__IMG25__"},
+ "prod-whitesneak":{sm:"__IMG26__",lg:"__IMG27__"},
+ "prod-boot":{sm:"__IMG28__",lg:"__IMG29__"},
+ "prod-sandal":{sm:"__IMG30__",lg:"__IMG31__"},
+ "prod-sportsandal":{sm:"__IMG32__",lg:"__IMG33__"},
+ "prod-heel":{sm:"__IMG34__",lg:"__IMG35__"},
+ "prod-slipper":{sm:"__IMG36__",lg:"__IMG37__"},
+ "prod-menslipper":{sm:"__IMG38__",lg:"__IMG39__"},
+ "ghost-slipper":{sm:"__IMG40__",lg:"__IMG41__"}
+};
+var prodSrc=function(key){var e=PROD_SRC[key]||PROD_SRC["shoe-crimson"];return isSmall?e.sm:e.lg;};
+
+var CW=[
+ {name:"Crimson",ghost:"runner-crimson",shoe:"shoe-crimson",rgb:[255,46,63],dot:"linear-gradient(135deg,#e8112d,#3a0a10)"},
+ {name:"Volt",ghost:"runner-volt",shoe:"shoe-volt",rgb:[184,230,46],dot:"linear-gradient(135deg,#d7ff3d,#4a5c00)"},
+ {name:"Ice",ghost:"runner-ice",shoe:"shoe-ice",rgb:[127,212,255],dot:"linear-gradient(135deg,#ffffff,#9fd8f5)"},
+ {name:"Sand",ghost:"runner-sand",shoe:"shoe-sand",rgb:[217,160,91],dot:"linear-gradient(135deg,#e8d5b5,#9a6a35)"}
+];
+var PRODUCTS=[
+ {id:1,name:"Aero-1 Crimson",cat:"Shoes",sub:"Running",price:32900,img:"shoe-crimson",cw:true,tag:"Hero shoe"},
+ {id:2,name:"Velocity Flux",cat:"Shoes",sub:"Running",price:29900,img:"shoe-volt",cw:true,tag:"New"},
+ {id:3,name:"Glacier Glide",cat:"Shoes",sub:"Lifestyle",price:27900,img:"shoe-ice",cw:true,tag:"Best seller"},
+ {id:4,name:"Dune Runner",cat:"Shoes",sub:"Lifestyle",price:26900,img:"shoe-sand",cw:true,tag:"Suede"},
+ {id:5,name:"Court Surge",cat:"Shoes",sub:"Court",price:31900,img:"prod-court",tag:"Court"},
+ {id:6,name:"Street White",cat:"Shoes",sub:"Lifestyle",price:24900,img:"prod-whitesneak",tag:"Everyday"},
+ {id:7,name:"Heritage Boot",cat:"Shoes",sub:"Boots",price:38900,img:"prod-boot",tag:"Leather"},
+ {id:8,name:"Leather Cross Sandal",cat:"Sandals",sub:"Leather",price:14900,img:"prod-sandal",tag:"Handmade look"},
+ {id:9,name:"Trail Sport Sandal",cat:"Sandals",sub:"Sport",price:12900,img:"prod-sportsandal",tag:"Outdoor"},
+ {id:10,name:"Blush Heel Sandal",cat:"Sandals",sub:"Heeled",price:16900,img:"prod-heel",tag:"Occasion"},
+ {id:11,name:"Cloudsoft Slipper",cat:"Slippers",sub:"House",price:6900,img:"prod-slipper",tag:"Memory foam"},
+ {id:12,name:"Herringbone House Slipper",cat:"Slippers",sub:"House",price:7900,img:"prod-menslipper",tag:"Warm"},
+ {id:13,name:"Cloud Slide",cat:"Slippers",sub:"Slides",price:5900,img:"ghost-slipper",tag:"Summer"}
+];
+var SIZES=[6,7,8,9,10,11];
+var fmt=function(n){return "LKR "+n.toLocaleString("en-US");};
+
+/* ---------- adaptive quality ---------- */
+var liteLevel=0;
+try{
+  if((navigator.connection&&navigator.connection.saveData)||
+     (navigator.deviceMemory&&navigator.deviceMemory<=3)||
+     (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=3))liteLevel=1;
+}catch(e){}
+function applyLite(){
+  document.body.classList.toggle("lite",liteLevel>=1);
+  document.body.classList.toggle("lite2",liteLevel>=2);
+}
+applyLite();
+var frameEMA=16,frameCount=0,goodEvals=0;
+function adaptQuality(dtMs){
+  if(dtMs>0&&dtMs<250)frameEMA=frameEMA*0.94+dtMs*0.06;
+  if(++frameCount<90)return;
+  frameCount=0;
+  if(frameEMA>24&&liteLevel<2){liteLevel++;goodEvals=0;applyLite();}
+  else if(frameEMA<13.5&&liteLevel>0){if(++goodEvals>=3){liteLevel--;goodEvals=0;applyLite();}}
+  else goodEvals=0;
+}
+
+/* ---------- ghost run setup ---------- */
+var TYPES=["runner","sneaker","sandal","slipper","runner"];
+var TERRAINS=["track","street","beach","home","track"];
+var TERR_NAMES=["The Track","Neon Street","Sunset Beach","Warm Home","The Track"];
+var BIGWORDS=["VELOCE","STREET","BEACH","HOME","EVERYTHING"];
+var STAGE_BG=["#0b0b10","#071228","#33182b","#3d2113","#0b0b10"];
+var TRANS=[0.38,0.54,0.70,0.86];
+var ASPECT={runner:0.563,sneaker:0.476,sandal:0.476,slipper:0.476};
+var TYPE_LIST=["runner","sneaker","sandal","slipper"];
+var shoes={};
+document.querySelectorAll(".ghostShoe").forEach(function(im){
+  if(!shoes[im.dataset.type])shoes[im.dataset.type]={};
+  shoes[im.dataset.type][im.dataset.side]=im;
+});
+var orbitImgs=Array.prototype.slice.call(document.querySelectorAll(".orbitShoe"));
+var ORBIT_SRC=["runner-volt","sneaker","court","sandal","slipper","runner-ice"];
+var ORBIT_ASPECT=[0.563,0.476,0.476,0.476,0.476,0.563];
+var terrainEls={},strips={};
+document.querySelectorAll(".terrain").forEach(function(el){
+  terrainEls[el.dataset.terrain]=el;
+  strips[el.dataset.terrain]=el.querySelector(".strip");
+});
+var TERR_LIST=["track","street","beach","home"];
+var STRIP_PERIOD={track:260,street:300,beach:320,home:300};
+var stage=document.getElementById("stage");
+var cwIndex=0;
+function setGhost(im,name){
+  var e=GHOST_SRC[name];
+  if(!e||im.dataset.file===name)return;
+  im.dataset.file=name;im.dataset.retried="";
+  im.srcset=e.sm+" 760w, "+e.lg+" 1200w";
+  im.src=e.sm;
+}
+document.querySelectorAll(".ghostShoe,.orbitShoe").forEach(function(im){
+  im.addEventListener("error",function(){
+    var e=GHOST_SRC[im.dataset.file];
+    if(!im.dataset.retried&&e){
+      im.dataset.retried="1";im.removeAttribute("srcset");
+      im.src=e.lg;
+    }else if(im.dataset.file!=="runner-crimson"){
+      im.dataset.file="runner-crimson";im.removeAttribute("srcset");
+      im.src=GHOST_SRC["runner-crimson"].sm;
+    }
+  });
+});
+function loadImages(){
+  setGhost(shoes.runner.far,CW[cwIndex].ghost);
+  setGhost(shoes.runner.near,CW[cwIndex].ghost);
+  ["sneaker","sandal","slipper"].forEach(function(t){
+    setGhost(shoes[t].far,t);setGhost(shoes[t].near,t);
+  });
+  orbitImgs.forEach(function(im,i){setGhost(im,ORBIT_SRC[i]);});
+  document.getElementById("techImg").src=prodSrc("shoe-ice");
+  document.querySelectorAll("[data-tile]").forEach(function(im){im.src=prodSrc(im.dataset.tile);});
+}
+loadImages();
+/* decode story layers + preload other colourways when the browser is idle,
+   so nothing decodes or swaps in the middle of a scroll */
+function idleWarm(){
+  document.querySelectorAll(".ghostShoe,.orbitShoe").forEach(function(im){
+    if(im.decode)im.decode().catch(function(){});
+  });
+  CW.forEach(function(c){
+    var e=GHOST_SRC[c.ghost];
+    var i=new Image();
+    i.src=isSmall?e.sm:e.lg;
+    if(i.decode)i.decode().catch(function(){});
+  });
+}
+if("requestIdleCallback" in window)requestIdleCallback(idleWarm,{timeout:2500});
+else setTimeout(idleWarm,900);
+
+/* colourway switcher */
+var switcher=document.getElementById("switcher");
+CW.forEach(function(c,i){
+  var b=document.createElement("button");
+  b.innerHTML='<i style="background:'+c.dot+'"></i>'+c.name;
+  b.setAttribute("aria-pressed",i===0?"true":"false");if(i===0)b.className="on";
+  b.addEventListener("click",function(){setCW(i);});
+  switcher.appendChild(b);
+});
+function setCW(i){
+  cwIndex=(i+CW.length)%CW.length;
+  Array.prototype.forEach.call(switcher.children,function(b,j){
+    b.classList.toggle("on",j===cwIndex);
+    b.setAttribute("aria-pressed",j===cwIndex?"true":"false");
+  });
+  setGhost(shoes.runner.far,CW[cwIndex].ghost);
+  setGhost(shoes.runner.near,CW[cwIndex].ghost);
+  lastSeg=-1;lastAccent=""; /* force accent resync next frame */
+  startLoop();
+}
+
+/* drag tilt (horizontal only — vertical scroll stays natural) */
+var dragTilt=0,dragVel=0,dragging=false,dragStartX=0,dragStartY=0,dragMoved=0,dragAxis=0;
+stage.addEventListener("pointerdown",function(e){
+  if(e.target.closest("a,button"))return;
+  dragging=true;dragStartX=e.clientX;dragStartY=e.clientY;dragMoved=0;dragAxis=0;
+});
+stage.addEventListener("pointermove",function(e){
+  if(!dragging)return;
+  var dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
+  if(!dragAxis){
+    if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){dragAxis=-1;dragging=false;return;}
+    if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.4)dragAxis=1;else return;
+  }
+  dragMoved=dx;
+  dragTilt=clamp(dragMoved/8,-24,24);
+});
+function endDrag(){
+  if(!dragging)return;dragging=false;
+  if(dragAxis===1&&Math.abs(dragMoved)>90)setCW(cwIndex+(dragMoved<0?1:-1));
+  dragVel=dragTilt*0.1;dragAxis=0;
+}
+stage.addEventListener("pointerup",endDrag);
+stage.addEventListener("pointercancel",endDrag);
+
+/* fx canvas: dust, streaks, portal sparks — DPR capped, count capped */
+var canvas=document.getElementById("fx"),ctx=canvas.getContext("2d");
+var canvasDirty=false;
+function sizeCanvas(){
+  var dpr=Math.min(devicePixelRatio||1,W<=1100?1:1.25);
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  canvas.style.width=W+"px";canvas.style.height=H+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  canvasDirty=true;
+}
+var parts=[],fastScroll=false;
+function emit(x,y,n,kind,spread){
+  if(reduced||fastScroll||liteLevel>=2)return;
+  var cap=liteLevel>=1?26:(isSmall?40:(W<=1100?64:110));
+  for(var i=0;i<n&&parts.length<cap;i++){
+    parts.push({x:x+(Math.random()-0.5)*(spread||30),y:y+(Math.random()-0.5)*10,
+      vx:kind==="streak"?-(700+Math.random()*700):kind==="spark"?(Math.random()-0.5)*260:-(40+Math.random()*130),
+      vy:kind==="streak"?0:kind==="spark"?(Math.random()-0.5)*260:-(20+Math.random()*70),
+      r:kind==="dust"?3+Math.random()*6:1+Math.random()*2.4,
+      life:0,max:kind==="streak"?0.55:0.7+Math.random()*0.7,kind:kind});
+  }
+}
+
+/* ---------- scroll engine: one rAF loop, transform/opacity only ---------- */
+var story=document.getElementById("story");
+var scenes=Array.prototype.slice.call(document.querySelectorAll(".scene"));
+var progBars=Array.prototype.slice.call(document.querySelectorAll("#progress b"));
+var bigword=document.getElementById("bigword"),portal=document.getElementById("portal"),shock=document.getElementById("shock");
+var spot=document.getElementById("spot");
+var shadowNear=document.getElementById("shadowNear"),shadowFar=document.getElementById("shadowFar");
+var hudSpeed=document.getElementById("hudSpeed"),hudDist=document.getElementById("hudDist");
+var terrainName=document.getElementById("terrainName");
+var scrollCue=document.getElementById("scrollCue"),dragHint=document.getElementById("dragHint");
+var CENTERS=[0.06,0.22,0.43,0.59,0.75,0.94];
+var storyTop=0,storyRange=1,pinState="",scrollPos=scrollY;
+function updatePin(){
+  var state;
+  if(scrollPos<=storyTop)state="";
+  else if(scrollPos>=storyTop+storyRange)state="pin-end";
+  else state="pin-fixed";
+  if(state!==pinState){
+    pinState=state;
+    stage.classList.toggle("pin-fixed",state==="pin-fixed");
+    stage.classList.toggle("pin-end",state==="pin-end");
+  }
+}
+function measure(){
+  W=stage.clientWidth||innerWidth;H=stage.clientHeight||innerHeight;
+  isSmall=W<=820;
+  baseW=isSmall?W*0.92:Math.min(600,W*0.44);
+  baseOW=isSmall?240:384;
+  storyTop=story.offsetTop;storyRange=Math.max(1,story.offsetHeight-H);
+  sizeCanvas();updatePin();startLoop();
+}
+var running=false,lastT=0;
+function startLoop(){
+  if(running||document.hidden)return;
+  running=true;lastT=performance.now();
+  requestAnimationFrame(frame);
+}
+/* passive listener only records position, pins the stage, wakes the loop */
+addEventListener("scroll",function(){
+  scrollPos=scrollY;
+  updatePin();
+  if(scrollPos<=storyTop+storyRange+H)startLoop();
+},{passive:true});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden){scrollPos=scrollY;updatePin();startLoop();}
+});
+var resizeTimer=null,lastIW=innerWidth,lastIH=innerHeight,lastSmall=isSmall;
+addEventListener("resize",function(){
+  /* mobile browser chrome showing/hiding fires height-only resizes;
+     the stage is sized in svh so it does not move — ignore those */
+  if(innerWidth===lastIW&&Math.abs(innerHeight-lastIH)<170)return;
+  lastIW=innerWidth;lastIH=innerHeight;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){
+    measure();
+    if(isSmall!==lastSmall){lastSmall=isSmall;loadImages();renderGrid();applyFilter();}
+  },130);
+},{passive:true});
+addEventListener("load",measure);
+addEventListener("orientationchange",function(){setTimeout(measure,160);},{passive:true});
+
+var RATE_KEYS=[[0,7.6],[0.13,7.6],[0.195,13.5],[0.235,1.3],[0.275,1.3],[0.32,9.5],[0.40,8.2],[0.48,8.2],[0.56,5.6],[0.64,5.6],[0.72,4.4],[0.80,4.4],[0.86,1.6],[0.93,0.7],[1,0.7]];
+var AMP_KEYS=[[0,1],[0.30,1],[0.46,0.92],[0.62,0.78],[0.78,0.64],[0.86,0.4],[1,0]];
+var CX_KEYS=[[0,0.58],[0.32,0.58],[0.43,0.40],[0.52,0.40],[0.60,0.60],[0.68,0.60],[0.76,0.40],[0.84,0.40],[0.92,0.5],[1,0.5]];
+var pSmooth=0,prevGoal=0,boost=0,phase=0.9,groundOff=0,distM=0,hudTick=0;
+var prevLift={near:0,far:0},lastSeg=-1,lastAccent="";
+var shoePos={near:{x:0,y:0},far:{x:0,y:0}};
+var terrO={track:0,street:0,beach:0,home:0};
+var typeO={runner:0,sneaker:0,sandal:0,slipper:0};
+
+/* write styles only when the quantized value actually changes */
+function setOpacity(el,v){
+  var q=Math.round(clamp(v,0,1)*200)/200;
+  if(el._o!==q){el._o=q;el.style.opacity=q;}
+  var vis=q>0.005;
+  if(el._v!==vis){el._v=vis;el.style.visibility=vis?"visible":"hidden";}
+  return q;
+}
+function segmentAt(p){
+  var i=0;while(i<TRANS.length&&p>=TRANS[i])i++;return i;
+}
+function blendAt(p){
+  for(var i=0;i<TRANS.length;i++){
+    var c=TRANS[i];
+    if(p>c-0.035&&p<c+0.035)return{seg:i,t:smooth((p-(c-0.035))/0.07)};
+  }
+  return{seg:segmentAt(p),t:0};
+}
+var SEG_COLS=[[56,189,248],[245,158,11],[249,168,212]];
+function accentRGB(b){
+  var cols=[CW[cwIndex].rgb,SEG_COLS[0],SEG_COLS[1],SEG_COLS[2],CW[cwIndex].rgb];
+  var a=cols[b.seg],c=cols[Math.min(cols.length-1,b.seg+1)];
+  return[lerp(a[0],c[0],b.t),lerp(a[1],c[1],b.t),lerp(a[2],c[2],b.t)];
+}
+function setScene(el,o,p,i){
+  var q=setOpacity(el,o);
+  var live=o>0.6;
+  if(el._live!==live){el._live=live;el.classList.toggle("live",live);}
+  if(q<=0.005)return;
+  var dir=p<CENTERS[i]?1:-1;
+  var key=q+"|"+dir+"|"+(isSmall?1:0);
+  if(el._sk===key)return;
+  el._sk=key;
+  var rise=(1-o)*34*dir,base="";
+  if(!isSmall&&i===5)base="translateX(-50%) ";
+  el.style.transform=base+"translateY("+rise.toFixed(1)+"px)";
+}
+
+function frame(now){
+  var rawDt=now-lastT;lastT=now;
+  var dtMs=Math.min(50,rawDt);
+  adaptQuality(rawDt);
+  scrollPos=scrollY;
+  updatePin();
+  /* story fully past: stop the loop until scrolled back */
+  if(scrollPos>storyTop+storyRange+H*0.6){running=false;return;}
+  requestAnimationFrame(frame);
+  var dt=dtMs/1000;
+  var goal=clamp((scrollPos-storyTop)/storyRange,0,1);
+  var vel=dt>0?Math.abs(goal-prevGoal)/dt:0;
+  boost=lerp(boost,clamp(vel*4.3,0,5),0.25);prevGoal=goal;
+  /* fast flick / scrollbar drag / keyboard jump: snap near the target instead
+     of animating through every intermediate scene (the old freeze) */
+  var err=goal-pSmooth;
+  fastScroll=Math.abs(err)>0.035||vel>0.55;
+  if(reduced||Math.abs(err)>0.14)pSmooth=goal;
+  else pSmooth+=err*(1-Math.exp(-Math.min(100,rawDt)/62));
+  if(Math.abs(goal-pSmooth)<0.0004)pSmooth=goal;
+  var p=pSmooth;
+
+  if(!dragging&&dragTilt!==0){
+    dragVel+=(-dragTilt*0.045-dragVel*0.16);dragTilt+=dragVel;
+    if(Math.abs(dragTilt)<0.05&&Math.abs(dragVel)<0.05){dragTilt=0;dragVel=0;}
+  }
+
+  /* stride engine — runs by itself, scroll changes the speed */
+  var rate=reduced?0:profile(p,RATE_KEYS)+boost*1.6;
+  phase+=rate*dt;
+  var amp=profile(p,AMP_KEYS)*clamp(rate/8,0.3,1.2);
+  if(reduced)amp=0.85;
+  groundOff+=rate*dt*(isSmall?62:105);
+  distM+=rate*dt*2.1;
+
+  /* leap arcs at portals */
+  var arc=0,leap01=0,i,t,a;
+  for(i=0;i<TRANS.length;i++){
+    t=(p-(TRANS[i]-0.05))/0.10;
+    if(t>0&&t<1){a=Math.sin(t*Math.PI);if(a>arc){arc=a;leap01=t;}}
+  }
+
+  /* terrains + footwear crossfade — only the visible layers are touched */
+  var b=blendAt(p),k;
+  for(i=0;i<TERR_LIST.length;i++)terrO[TERR_LIST[i]]=0;
+  for(i=0;i<TYPE_LIST.length;i++)typeO[TYPE_LIST[i]]=0;
+  terrO[TERRAINS[b.seg]]=1;
+  typeO[TYPES[b.seg]]=1-b.t*0.55;
+  if(b.t>0){
+    terrO[TERRAINS[b.seg+1]]+=b.t;
+    typeO[TYPES[b.seg+1]]+=b.t;
+  }
+  for(i=0;i<TERR_LIST.length;i++){
+    k=TERR_LIST[i];
+    var el=terrainEls[k],o=clamp(terrO[k],0,1);
+    setOpacity(el,o);
+    if(o>0.005){
+      var z=(b.t>0&&k===TERRAINS[b.seg+1])?"2":(k===TERRAINS[b.seg]?"1":"0");
+      if(el._z!==z){el._z=z;el.style.zIndex=z;}
+      var off=Math.round(-(groundOff%STRIP_PERIOD[k])*2)/2;
+      var strip=strips[k];
+      if(strip._off!==off){strip._off=off;strip.style.transform="translateX("+off+"px)";}
+    }
+  }
+
+  /* accent: smooth on the stage only (setting it on :root every frame forced
+     a style recalc of the whole page incl. the shop); root syncs per segment */
+  var rgb=accentRGB(b);
+  var qr=Math.round(rgb[0]/4)*4,qg=Math.round(rgb[1]/4)*4,qb=Math.round(rgb[2]/4)*4;
+  var accKey=qr+","+qg+","+qb;
+  if(accKey!==lastAccent){
+    lastAccent=accKey;
+    stage.style.setProperty("--accent","rgb("+qr+","+qg+","+qb+")");
+    stage.style.setProperty("--glow","rgba("+qr+","+qg+","+qb+",.34)");
+  }
+  if(b.seg!==lastSeg){
+    lastSeg=b.seg;
+    terrainName.textContent=TERR_NAMES[b.seg];
+    stage.style.background=STAGE_BG[b.seg];
+    var bw=BIGWORDS[b.seg];
+    bigword.innerHTML=bw.slice(0,3)+"<b>"+bw.charAt(3)+"</b>"+bw.slice(4);
+    var cols=[CW[cwIndex].rgb,SEG_COLS[0],SEG_COLS[1],SEG_COLS[2],CW[cwIndex].rgb];
+    var c0=cols[b.seg];
+    document.documentElement.style.setProperty("--accent","rgb("+c0[0]+","+c0[1]+","+c0[2]+")");
+    document.documentElement.style.setProperty("--glow","rgba("+c0[0]+","+c0[1]+","+c0[2]+",.34)");
+  }
+  setOpacity(bigword,0.85-arc*0.5);
+
+  /* pair geometry — fixed-size layers, transform scale does the sizing */
+  var finale=seg(p,0.85,0.93);
+  var zoom=1+seg(p,0.14,0.20)*0.20-seg(p,0.27,0.34)*0.20;
+  var shoeW=baseW*zoom*(1-finale*0.16);
+  var cxFrac=isSmall?0.5:profile(p,CX_KEYS);
+  var cx=W*cxFrac+dragTilt*2.2+Math.sin(leap01*Math.PI*2)*W*0.025*arc;
+  var groundY=H*(isSmall?0.415:0.675)+seg(p,0.14,0.20)*H*0.02-seg(p,0.27,0.34)*H*0.02-finale*H*0.075;
+  var bob=reduced?0:Math.sin(now/900)*6*finale;
+
+  for(var sIdx=0;sIdx<2;sIdx++){
+    var side=sIdx===0?"far":"near",isFar=sIdx===0;
+    var ph=phase+(isFar?Math.PI:0);
+    var swing=Math.sin(ph);
+    var lift=Math.pow(Math.max(0,Math.sin(ph+2.25)),1.35);
+    var strideX=swing*shoeW*0.30*amp*(1-arc*0.85);
+    var liftY=lift*shoeW*0.20*amp*(1-arc*0.8);
+    var pitch=(-swing*15-lift*7)*amp*(1-arc*0.7)-arc*17+dragTilt*0.35;
+    var baseX=isFar?-shoeW*0.17:shoeW*0.05;
+    var baseY=isFar?-shoeW*0.085:0;
+    var restX=isFar?-shoeW*0.20:shoeW*0.07;
+    var restY=isFar?-shoeW*0.10:0;
+    var x=cx+lerp(baseX+strideX,restX,finale);
+    var y=groundY+lerp(baseY-liftY,restY,finale)-arc*H*0.16+bob*(isFar?0.6:1);
+    var sc=(shoeW/baseW)*(isFar?0.8:1)*(1+lift*0.03);
+    shoePos[side].x=x;shoePos[side].y=y;
+    if(prevLift[side]>0.03&&lift<=0.03&&rate>2.6&&arc<0.25&&finale<0.4){
+      emit(x+shoeW*0.28,groundY+8,isSmall?3:6,"dust",shoeW*0.3);
+    }
+    prevLift[side]=lift;
+    var rad=pitch*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
+    for(i=0;i<TYPE_LIST.length;i++){
+      var type=TYPE_LIST[i],im=shoes[type][side],o2=typeO[type];
+      if(o2<=0.01){
+        if(im._v!==false){im._v=false;im._o=0;im.style.opacity=0;im.style.visibility="hidden";im.style.willChange="";}
+        continue;
+      }
+      if(im._v!==true){im._v=true;im.style.visibility="visible";im.style.willChange="transform";}
+      setOpacity(im,o2*(isFar?0.82:1));
+      var ax=baseW*0.5,ay=baseW*ASPECT[type]*0.90;
+      var tx=x-(cos*ax-sin*ay)*sc,ty=y-(sin*ax+cos*ay)*sc;
+      im.style.transform="translate("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px) rotate("+pitch.toFixed(2)+"deg) scale("+sc.toFixed(3)+")";
+    }
+    var sh=isFar?shadowFar:shadowNear;
+    var shW=shoeW*(isFar?0.62:0.8)*(1-lift*0.35*amp)*(1-arc*0.4);
+    var shS=shW/480;
+    setOpacity(sh,(isFar?0.5:0.8)*(1-lift*0.45*amp)*(1-arc*0.55));
+    sh.style.transform="translate("+(x-shW/2).toFixed(1)+"px,"+(groundY+6).toFixed(1)+"px) scale("+shS.toFixed(3)+")";
+  }
+
+  /* slow-motion shockwave */
+  var shockT=win(p,0.225,0.255,0.285,0.32);
+  setOpacity(shock,shockT*0.85);
+  if(shockT>0.005){
+    var shockW=shoeW*0.9*(0.4+seg(p,0.225,0.31)*2.6);
+    var shockS=shockW/540;
+    shock.style.transform="translate("+(shoePos.near.x-shockW/2).toFixed(1)+"px,"+
+      (groundY-shoeW*0.05+shoeW*0.108-shockW*0.12).toFixed(1)+"px) scale("+shockS.toFixed(3)+")";
+  }
+
+  /* spotlight behind the pair — focal glow in every scene, even mid-crossfade */
+  var spotW=shoeW*1.55,spotH=shoeW*1.0;
+  setOpacity(spot,0.55+arc*0.35);
+  spot.style.transform="translate("+(cx-spotW/2).toFixed(1)+"px,"+(groundY-spotH*0.78-arc*H*0.16).toFixed(1)+
+    "px) scale("+(spotW/900).toFixed(3)+","+(spotH/580).toFixed(3)+")";
+
+  /* portal ring, centred on the leaping pair */
+  setOpacity(portal,Math.pow(arc,1.4)*0.95);
+  var portalOn=arc>0.02;
+  if(portal._on!==portalOn){portal._on=portalOn;portal.classList.toggle("on",portalOn);}
+  if(portalOn){
+    portal.style.transform="translate("+cx.toFixed(1)+"px,"+(groundY-shoeW*0.26-arc*H*0.16).toFixed(1)+
+      "px) translate(-50%,-50%) scale("+(0.35+leap01*2.3).toFixed(3)+")";
+  }
+  if(arc>0.35&&Math.random()<0.6){
+    var pa=Math.random()*Math.PI*2,pr=Math.min(W,H)*0.30*arc;
+    emit(W/2+Math.cos(pa)*pr*0.62,H*0.44+Math.sin(pa)*pr,2,"spark",6);
+  }
+  if(rate>9.5&&Math.random()<0.7){
+    emit(W+40,H*(0.25+Math.random()*0.45),1,"streak",4);
+  }
+
+  /* finale orbit */
+  var orbitO=seg(p,0.825,0.905);
+  var ocx=W*0.5,ocy=H*(isSmall?0.30:0.36);
+  var rx=Math.min(W*(isSmall?0.42:0.40),540),ry=H*(isSmall?0.13:0.17);
+  if(orbitO<=0.01){
+    for(i=0;i<orbitImgs.length;i++){
+      var oim=orbitImgs[i];
+      if(oim._v!==false){oim._v=false;oim._o=0;oim.style.opacity=0;oim.style.visibility="hidden";oim.style.willChange="";}
+    }
+  }else{
+    var baseA=reduced?0.6:now*0.00021;
+    for(i=0;i<orbitImgs.length;i++){
+      var im2=orbitImgs[i];
+      var ang=baseA+i*Math.PI/3;
+      var depth=(Math.sin(ang)+1)/2;
+      var ow=shoeW*(0.34+0.30*depth);
+      var ox=ocx+Math.cos(ang)*rx,oy=ocy+Math.sin(ang)*ry+(reduced?0:Math.sin(now/1100+i*1.7)*7);
+      var osc=ow/baseOW,orot=-8+Math.cos(ang)*10;
+      var orad=orot*Math.PI/180,ocos=Math.cos(orad),osin=Math.sin(orad);
+      var oax=baseOW*0.5,oay=baseOW*ORBIT_ASPECT[i]*0.58;
+      if(im2._v!==true){im2._v=true;im2.style.visibility="visible";im2.style.willChange="transform";}
+      var oz=depth>0.55?"6":"3";
+      if(im2._z!==oz){im2._z=oz;im2.style.zIndex=oz;}
+      setOpacity(im2,orbitO*(0.30+0.70*depth));
+      im2.style.transform="translate("+(ox-(ocos*oax-osin*oay)*osc).toFixed(1)+"px,"+
+        (oy-(osin*oax+ocos*oay)*osc).toFixed(1)+"px) rotate("+orot.toFixed(1)+"deg) scale("+osc.toFixed(3)+")";
+    }
+  }
+  if(finale>0.5&&Math.random()<0.2)emit(cx+(Math.random()-0.5)*rx*1.6,ocy+(Math.random()-0.5)*ry*1.6,1,"spark",4);
+
+  /* particles — canvas cleared only when something was drawn */
+  if(parts.length&&!reduced&&liteLevel<2){
+    ctx.clearRect(0,0,W,H);canvasDirty=true;
+    for(i=parts.length-1;i>=0;i--){
+      var pt=parts[i];pt.life+=dt;
+      if(pt.life>=pt.max){parts.splice(i,1);continue;}
+      pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;
+      if(pt.kind==="dust"){pt.vy-=26*dt;pt.r+=16*dt;}
+      var lf=1-pt.life/pt.max;
+      if(pt.kind==="streak"){
+        ctx.strokeStyle="rgba(255,255,255,"+(0.35*lf).toFixed(3)+")";ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(pt.x,pt.y);ctx.lineTo(pt.x+90+rate*9,pt.y);ctx.stroke();
+      }else if(pt.kind==="spark"){
+        ctx.fillStyle="rgba("+qr+","+qg+","+qb+","+(0.9*lf).toFixed(3)+")";
+        ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,6.283);ctx.fill();
+      }else{
+        ctx.fillStyle="rgba(232,220,198,"+(0.13*lf).toFixed(3)+")";
+        ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,6.283);ctx.fill();
+      }
+    }
+    if(!parts.length){ctx.clearRect(0,0,W,H);canvasDirty=false;}
+  }else if(canvasDirty){
+    ctx.clearRect(0,0,W,H);canvasDirty=false;
+    if(liteLevel>=2)parts.length=0;
+  }
+
+  /* captions + chrome */
+  setScene(scenes[0],win(p,-0.05,0.0,0.15,0.185),p,0);
+  setScene(scenes[1],win(p,0.155,0.19,0.345,0.38),p,1);
+  setScene(scenes[2],win(p,0.35,0.385,0.525,0.56),p,2);
+  setScene(scenes[3],win(p,0.53,0.565,0.685,0.72),p,3);
+  setScene(scenes[4],win(p,0.69,0.725,0.845,0.88),p,4);
+  setScene(scenes[5],seg(p,0.85,0.885),p,5);
+  for(i=0;i<progBars.length;i++){
+    var pv=Math.round(clamp((p-(CENTERS[i]-0.075))/0.15,0,1)*100)/100;
+    if(progBars[i]._p!==pv){progBars[i]._p=pv;progBars[i].style.transform="scaleY("+pv+")";}
+  }
+  setOpacity(scrollCue,clamp(1-p*18,0,1));
+  setOpacity(dragHint,win(p,-0.05,0,0.26,0.32));
+  var swO=win(p,-0.05,0,0.30,0.36);
+  setOpacity(switcher,swO);
+  var swPE=swO>0.5?"auto":"none";
+  if(switcher._pe!==swPE){switcher._pe=swPE;switcher.style.pointerEvents=swPE;}
+  if(now-hudTick>160){
+    hudTick=now;
+    var spd=String(Math.round(rate*2.7));
+    if(hudSpeed._t!==spd){hudSpeed._t=spd;hudSpeed.textContent=spd;}
+    var dst=Math.round(distM)+" m · ghost run";
+    if(hudDist._t!==dst){hudDist._t=dst;hudDist.textContent=dst;}
+  }
+}
+measure();
+
+/* marquee — animates only while on screen */
+var words=["Shoes","Sandals","Slippers","Slides","Boots","Demo store"];
+var mq=words.map(function(w){return "<span>"+w+" <em>◆</em></span>";}).join("");
+document.getElementById("mqTrack").innerHTML=mq+mq;
+
+/* collection — cards built once; size/colour taps update in place
+   (rebuilding all 13 cards + images per tap caused a visible freeze) */
+var grid=document.getElementById("grid"),chosen={};
+function renderGrid(){
+  grid.innerHTML="";
+  PRODUCTS.forEach(function(pr){
+    if(!chosen[pr.id])chosen[pr.id]={size:null,cw:null};
+    var st=chosen[pr.id];
+    var card=document.createElement("article");
+    card.className="card reveal in";card.dataset.cat=pr.cat;
+    var img=pr.img;
+    if(pr.cw&&st.cw!==null)img=CW[st.cw].shoe;
+    card.innerHTML=
+      '<div class="ph"><img loading="lazy" decoding="async" alt="'+pr.name+' — '+pr.sub.toLowerCase()+' footwear photograph" src="'+prodSrc(img)+'">'+
+      '<span class="tag">'+pr.tag+'</span></div>'+
+      '<div class="body"><div class="row1"><div><h3>'+pr.name+'</h3><div class="cat">'+pr.cat+' · '+pr.sub+'</div></div>'+
+      '<div class="price">'+fmt(pr.price)+'<small>Demo price</small></div></div>'+
+      (pr.cw?'<div class="dots" role="group" aria-label="Colourway for '+pr.name+'">'+
+        CW.map(function(c,i){return '<button data-cw="'+i+'" class="'+(st.cw===i?"on":"")+'" aria-label="'+c.name+'" title="'+c.name+'"><i style="background:'+c.dot+'"></i></button>';}).join("")+'</div>':"")+
+      '<div><div class="sizeLab">Select size (UK) <b class="sizeWarn"></b></div>'+
+      '<div class="sizes" style="margin-top:9px" role="group" aria-label="Size for '+pr.name+'">'+
+        SIZES.map(function(s){return '<button data-size="'+s+'" class="'+(st.size===s?"on":"")+'" aria-pressed="'+(st.size===s)+'">'+s+'</button>';}).join("")+
+      '</div></div>'+
+      '<button class="addBtn">Add to bag · '+fmt(pr.price)+'</button></div>';
+    var cardImg=card.querySelector(".ph img");
+    card.querySelectorAll(".dots button").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        st.cw=+btn.dataset.cw;
+        card.querySelectorAll(".dots button").forEach(function(x){x.classList.toggle("on",+x.dataset.cw===st.cw);});
+        cardImg.src=prodSrc(CW[st.cw].shoe);
+      });
+    });
+    card.querySelectorAll(".sizes button").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        st.size=+btn.dataset.size;
+        card.querySelector(".sizeWarn").textContent="";
+        card.querySelectorAll(".sizes button").forEach(function(x){
+          var on=+x.dataset.size===st.size;
+          x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false");
+        });
+      });
+    });
+    card.querySelector(".addBtn").addEventListener("click",function(){
+      if(!st.size){
+        var sz=card.querySelector(".sizes");
+        card.querySelector(".sizeWarn").textContent="— pick a size first";
+        sz.classList.remove("shake");void sz.offsetWidth;sz.classList.add("shake");return;
+      }
+      addToBag(pr,st);
+    });
+    grid.appendChild(card);
+  });
+}
+var activeFilter="All";
+function applyFilter(){
+  Array.prototype.forEach.call(grid.children,function(card){
+    card.classList.toggle("hide",activeFilter!=="All"&&card.dataset.cat!==activeFilter);
+  });
+}
+function setFilter(f){
+  activeFilter=f;
+  Array.prototype.forEach.call(document.getElementById("filters").children,function(x){
+    x.classList.toggle("on",x.dataset.f===f);
+  });
+  applyFilter();
+}
+document.getElementById("filters").addEventListener("click",function(e){
+  var btn=e.target.closest("button");if(!btn)return;setFilter(btn.dataset.f);
+});
+document.querySelectorAll("[data-goto-filter]").forEach(function(tile){
+  tile.addEventListener("click",function(){
+    setFilter(tile.dataset.gotoFilter);
+    document.getElementById("collection").scrollIntoView({behavior:reduced?"auto":"smooth"});
+  });
+});
+renderGrid();
+
+/* size guide */
+var guide=[[6,"EU 39","24.5 cm"],[7,"EU 40.5","25.4 cm"],[8,"EU 42","26.0 cm"],[9,"EU 43","27.1 cm"],[10,"EU 44.5","28.0 cm"],[11,"EU 46","28.8 cm"]];
+document.getElementById("sizeTable").innerHTML=guide.map(function(g){
+  return "<div><b>UK "+g[0]+"</b><span>"+g[1]+"<br>"+g[2]+"</span></div>";
+}).join("");
+
+/* bag */
+var bag=[];
+var drawer=document.getElementById("drawer"),overlay=document.getElementById("overlay");
+var bagItems=document.getElementById("bagItems"),toast=document.getElementById("toast"),toastTimer=null;
+function showToast(msg){toast.textContent=msg;toast.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove("on");},2600);}
+function addToBag(pr,st){
+  var cwName=pr.cw&&st.cw!==null?CW[st.cw].name:pr.sub;
+  var img=pr.cw&&st.cw!==null?CW[st.cw].shoe:pr.img;
+  var key=pr.id+"-"+st.size+"-"+cwName;
+  var found=bag.filter(function(i){return i.key===key;})[0];
+  if(found)found.qty++;
+  else bag.push({key:key,name:pr.name,cw:cwName,size:st.size,price:pr.price,qty:1,img:img});
+  renderBag(true);
+  showToast(pr.name+" · UK "+st.size+" added to your bag");
+}
+function renderBag(pop){
+  var count=bag.reduce(function(a,i){return a+i.qty;},0);
+  var total=bag.reduce(function(a,i){return a+i.qty*i.price;},0);
+  var bc=document.getElementById("bagCount");bc.textContent=count;
+  if(pop){bc.classList.remove("pop");void bc.offsetWidth;bc.classList.add("pop");}
+  document.getElementById("drawerCount").textContent=count?"· "+count+(count===1?" item":" items"):"";
+  document.getElementById("bagTotal").textContent=fmt(total);
+  document.getElementById("checkoutBtn").disabled=count===0;
+  if(!bag.length){bagItems.innerHTML='<div class="bagEmpty">Your bag is empty.<br>Pick a size on any shoe, sandal or slipper and add it here.</div>';return;}
+  bagItems.innerHTML="";
+  bag.forEach(function(item){
+    var el=document.createElement("div");el.className="bagItem";
+    el.innerHTML='<img loading="lazy" decoding="async" alt="" src="'+prodSrc(item.img)+'">'+
+      '<div class="info"><b>'+item.name+'</b><div class="meta">'+item.cw+' · UK '+item.size+' · '+fmt(item.price)+'</div>'+
+      '<div class="qty"><button data-a="-" aria-label="Decrease quantity">−</button><span>'+item.qty+'</span>'+
+      '<button data-a="+" aria-label="Increase quantity">+</button>'+
+      '<button class="rm" data-a="x">Remove</button></div></div>';
+    el.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        if(btn.dataset.a==="+")item.qty++;
+        else if(btn.dataset.a==="-"){item.qty--;if(item.qty<1)bag=bag.filter(function(i){return i!==item;});}
+        else bag=bag.filter(function(i){return i!==item;});
+        renderBag(false);
+      });
+    });
+    bagItems.appendChild(el);
+  });
+}
+renderBag(false);
+function openBag(){drawer.classList.add("on");overlay.classList.add("on");drawer.setAttribute("aria-hidden","false");}
+function closeBag(){drawer.classList.remove("on");overlay.classList.remove("on");drawer.setAttribute("aria-hidden","true");}
+document.getElementById("bagBtn").addEventListener("click",openBag);
+document.getElementById("closeDrawer").addEventListener("click",closeBag);
+overlay.addEventListener("click",closeBag);
+addEventListener("keydown",function(e){if(e.key==="Escape")closeBag();});
+document.getElementById("checkoutBtn").addEventListener("click",function(){
+  showToast("Demo checkout — no payment taken, no order placed.");
+});
+document.getElementById("newsForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  document.getElementById("newsMsg").textContent="Demo form — nothing was sent. Connect your real mailing list here.";
+  this.reset();
+});
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener("click",function(e){
+    var el=document.getElementById(a.getAttribute("href").slice(1));
+    if(!el)return;
+    var y=Math.max(0,el.getBoundingClientRect().top+scrollY-90);
+    e.preventDefault();
+    scrollTo({top:y,behavior:(!reduced&&Math.abs(y-scrollY)<=innerHeight*2)?"smooth":"auto"});
+    scrollPos=scrollY;updatePin();startLoop();
+  });
+});
+var io=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}});
+},{threshold:.05,rootMargin:'0px 0px 12% 0px'});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+var mqEl=document.querySelector(".marquee");
+new IntersectionObserver(function(entries){
+  mqEl.classList.toggle("run",entries[0].isIntersecting);
+},{rootMargin:"80px"}).observe(mqEl);
+})();
+</script>
+
+</body>
+</html>
